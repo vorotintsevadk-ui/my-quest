@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Текстовый квест: Спаситель Мыслей</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Courier New', monospace;
+        }
+        
+        body {
+            background-color: #0a0a1a;
+            color: #e0e0ff;
+            line-height: 1.6;
+            padding: 10px;
+            max-width: 100%;
+            margin: 0 auto;
+            background-image: 
+                radial-gradient(white, rgba(255,255,255,.2) 2px, transparent 10px),
+                radial-gradient(white, rgba(255,255,255,.15) 1px, transparent 5px);
+            background-size: 75px 75px, 50px 50px;
+            background-position: 0 0, 37.5px 37.5px;
+            overflow-x: hidden;
+            font-size: 16px; /* Базовый размер для мобильных */
+            -webkit-tap-highlight-color: transparent; /* Убирает highlight на тап в Android/iOS */
+        }
+        
+        .container {
+            background-color: rgba(10, 10, 30, 0.9);
+            border: 1px solid #4a4aff;
+            border-radius: 10px;
+            padding: 15px;
+            box-shadow: 0 0 20px rgba(74, 74, 255, 0.4);
+        }
+        
+        h1 {
+            color: #4a4aff;
+            text-align: center;
+            margin-bottom: 10px;
+            text-shadow: 0 0 10px rgba(74, 74, 255, 0.7);
+            font-size: 1.5em;
+        }
+        
+        .subtitle {
+            text-align: center;
+            color: #a0a0ff;
+            margin-bottom: 15px;
+            font-size: 1em;
+        }
+        
+        .loader {
+            text-align: center;
+            margin: 15px 0;
+            padding: 10px;
+            border: 1px solid #4a4aff;
+            border-radius: 5px;
+            background-color: rgba(0, 0, 30, 0.5);
+            font-family: monospace;
+            font-size: 0.9em;
+        }
+        
+        .scene {
+            margin: 20px 0;
+            padding: 10px;
+            border-left: 3px solid #4a4aff;
+            background-color: rgba(20, 20, 40, 0.5);
+        }
+        
+        .character {
+            font-weight: bold;
+            margin: 10px 0 5px 0;
+        }
+        
+        .lightfly {
+            color: #ffff80;
+        }
+        
+        .nihilist {
+            color: #ff6060;
+        }
+        
+        .panicker {
+            color: #ff80ff;
+        }
+        
+        .organizer {
+            color: #80ff80;
+        }
+        
+        .options {
+            margin: 15px 0;
+            padding: 10px;
+            background-color: rgba(30, 30, 60, 0.5);
+            border-radius: 8px;
+        }
+        
+        .option {
+            display: block;
+            width: 100%;
+            text-align: left;
+            margin: 10px 0;
+            padding: 15px;
+            background-color: rgba(74, 74, 255, 0.2);
+            border: 1px solid #4a4aff;
+            border-radius: 5px;
+            color: #e0e0ff;
+            cursor: pointer;
+            transition: background-color 0.3s;
+            min-height: 50px; /* Для тача */
+            touch-action: manipulation; /* Улучшает тач */
+            font-size: 1em;
+        }
+        
+        .option:active {
+            background-color: rgba(74, 74, 255, 0.4);
+            transform: scale(0.98); /* Эффект нажатия для мобильных */
+        }
+        
+        .detector {
+            padding: 10px;
+            margin: 10px 0;
+            background-color: #ff3030;
+            color: white;
+            text-align: center;
+            border-radius: 5px;
+            animation: pulse 1.5s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { opacity: 0.7; }
+            50% { opacity: 1; }
+            100% { opacity: 0.7; }
+        }
+        
+        .reward {
+            background-color: rgba(255, 215, 0, 0.1);
+            border: 1px solid gold;
+            border-radius: 5px;
+            padding: 10px;
+            margin: 10px 0;
+        }
+        
+        .final-screen {
+            text-align: center;
+            padding: 20px;
+            margin: 20px 0;
+            background-color: rgba(0, 30, 60, 0.5);
+            border-radius: 10px;
+        }
+        
+        .hidden {
+            display: none;
+        }
+        
+        .result {
+            margin: 10px 0;
+            padding: 10px;
+            border-radius: 5px;
+        }
+        
+        .positive {
+            background-color: rgba(0, 255, 0, 0.1);
+            border: 1px solid #00ff00;
+        }
+        
+        .negative {
+            background-color: rgba(255, 0, 0, 0.1);
+            border: 1px solid #ff0000;
+        }
+        
+        .neutral {
+            background-color: rgba(255, 255, 0, 0.1);
+            border: 1px solid #ffff00;
+        }
+        
+        .flash {
+            animation: flash 0.5s;
+        }
+        
+        @keyframes flash {
+            0% { opacity: 1; }
+            50% { opacity: 0.3; }
+            100% { opacity: 1; }
+        }
+        
+        /* Media queries для мобильных устройств */
+        @media (max-width: 600px) {
+            body {
+                padding: 5px;
+                font-size: 18px; /* Больше шрифт для читаемости */
+            }
+            
+            .container {
+                padding: 10px;
+            }
+            
+            h1 {
+                font-size: 1.2em;
+            }
+            
+            .option {
+                padding: 20px;
+                min-height: 60px; /* Ещё больше для тача */
+                font-size: 1.1em;
+            }
+            
+            .loader {
+                font-size: 0.8em;
+            }
+            
+            .scene {
+                margin: 10px 0;
+                padding: 8px;
+            }
+            
+            /* Упрощаем фон для производительности */
+            body {
+                background-image: none;
+                background-color: #0a0a1a;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎮 ТЕКСТОВЫЙ КВЕСТ: "СПАСИТЕЛЬ МЫСЛЕЙ"</h1>
+        <p class="subtitle">Версия 1.0 | Для одного игрока</p>
+        
+        <div class="loader">
+            ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░<br>
+            ░▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒░<br>
+            ░▒▒ ИДЁТ ЗАГРУЗКА... ПРОГРАММЫ ▒▒░<br>
+            ░▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒░<br>
+            ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
+        </div>
+        
+        <!-- Сцена 1: Пробуждение -->
+        <div id="scene1" class="scene">
+            <h2>🌌 СЦЕНА 1: ПРОБУЖДЕНИЕ</h2>
+            <p>Ты открываешь глаза. Вокруг — туман. Ты лежишь на мягкой поверхности, похожей на облако. Перед тобой парит маленькое существо со светящимися крыльями. Оно смотрит на тебя с беспокойством.</p>
+            
+            <p class="character lightfly">💫 СВЕТЛЯЧОК:</p>
+            <p><i>Ты наконец проснулся/проснулась! Слушай, у нас большие проблемы. Твои Мысли — они… они сбежали! И теперь творят что хотят в твоём сознании. Если мы не вернём контроль — твоя мотивация, спокойствие и даже память могут пострадать. Ты должен/должна помочь мне их найти и вернуть под контроль!</i></p>
+            
+            <p><strong>📌 Ваши действия?</strong></p>
+            
+            <div id="scene1-options" class="options">
+                <button class="option" data-scene="1" data-option="1">1. «Что? Какие мысли? Я ничего не понимаю!»</button>
+                <button class="option" data-scene="1" data-option="2">2. «Хорошо, я помогу. С чего начать?»</button>
+                <button class="option" data-scene="1" data-option="3">3. «А что я получу за это?»</button>
+            </div>
+            
+            <div id="scene1-result-1" class="result negative hidden">
+                <p class="character lightfly">💫 СВЕТЛЯЧОК:</p>
+                <p><i>Время объяснять позже! Просто поверь мне — если мы не действуем, скоро будет ещё хуже. Ты ведь чувствуешь, что в голове будто туман? Это они!</i></p>
+                <button class="option" data-restore="1">Вернуться к выбору</button>
+            </div>
+            
+            <div id="scene1-result-3" class="result neutral hidden">
+                <p class="character lightfly">💫 СВЕТЛЯЧОК:</p>
+                <p><i>Получишь? Свою собственную голову в порядке! Ладно, если тебе нужна мотивация — я дам тебе силы контролировать свои мысли. Доволен?</i></p>
+                <button class="option" data-action="showNihilist">Ладно, я помогу</button>
+            </div>
+            
+            <!-- Под-сцена с Нытиком Нилом (показывается после выбора 2 или 3 в сцене 1) -->
+            <div id="nihilist-subscene" class="scene hidden">
+                <p class="character lightfly">💫 СВЕТЛЯЧОК:</p>
+                <p><i>Отлично! Вот твой первый инструмент — 🔍 ДЕТЕКТОР МЫСЛЕЙ. Он будет светиться синим, когда рядом полезная мысль, и красным — когда вредная. А вот и первая цель!</i></p>
+                
+                <p><i>Впереди из тумана появляется высокая фигура в чёрном плаще. Она что-то бормочет.</i></p>
+                
+                <p class="character nihilist">👤 ФИГУРА:</p>
+                <p><i>«Всё бессмысленно… Зачем стараться? Всё равно ничего не получится…»</i></p>
+                
+                <div class="detector">
+                    🔍 ДЕТЕКТОР: КРАСНЫЙ! КРАСНЫЙ! ВРЕДНАЯ МЫСЛЬ ОБНАРУЖЕНА!
+                </div>
+                
+                <p class="character lightfly">💫 СВЕТЛЯЧОК:</p>
+                <p><i>Это же НЫТИК НИЛ! Один из самых вредных! Он высасывает всю энергию. Попробуй поймать его — но будь осторожен, он может заставить и тебя сдаться!</i></p>
+                
+                <p><strong>📌 Ваши действия?</strong></p>
+                
+                <div id="nihilist-options" class="options">
+                    <button class="option" data-nihilist="1">1. Крикнуть: «Прекрати ныть! Всё получится!»</button>
+                    <button class="option" data-nihilist="2">2. Подойти тихо и предложить: «Давай попробуем вместе?»</button>
+                    <button class="option" data-nihilist="3">3. Использовать ДЕТЕКТОР, чтобы ослепить его светом</button>
+                </div>
+                
+                <div id="nihilist-result-1" class="result neutral hidden">
+                    <p class="character nihilist">👤 НЫТИК НИЛ:</p>
+                    <p><i>Хм… А ты громкая… Ладно, я пожалуй пойду к кому-то другому…</i></p>
+                    <div class="result neutral">📢 НЫТИК НИЛ УШЁЛ, НО НЕ ПОБЕЖДЁН!</div>
+                    <p class="character lightfly">💫 СВЕТЛЯЧОК:</p>
+                    <p><i>Эх, мы его упустили. Но ты смог/смогла его отпугнуть!</i></p>
+                    <button class="option" data-action="showScene2">Перейти к СЦЕНЕ 2</button>
+                </div>
+                
+                <div id="nihilist-result-2" class="result positive hidden">
+                    <p class="character nihilist">👤 НЫТИК НИЛ:</p>
+                    <p><i>Вместе? Ну… ладно… Только если ты будешь делать большую часть работы…</i></p>
+                    <div class="result positive">✨ ВЫ УСПОКОИЛИ НЫТИКА НИЛА! ОН ТЕПЕРЬ ПОМОЩНИК!</div>
+                    <p class="character lightfly">💫 СВЕТЛЯЧОК:</p>
+                    <p><i>Отлично! Ты не дал/дала ему себя обмануть!</i></p>
+                    <button class="option" data-action="showScene2">Перейти к СЦЕНЕ 2</button>
+                </div>
+                
+                <div id="nihilist-result-3" class="result positive hidden">
+                    <p>🔦 ЯРКАЯ ВСПЫШКА!</p>
+                    <p class="character nihilist">👤 НЫТИК НИЛ:</p>
+                    <p><i>Ай! Ладно, ладно! Ты победил/победила! Я буду вести себя тихо.</i></p>
+                    <div class="result positive">✨ ВЫ НЕЙТРАЛИЗОВАЛИ НЫТИКА НИЛА!</div>
+                    <p class="character lightfly">💫 СВЕТЛЯЧОК:</p>
+                    <p><i>Отлично! Первая победа!</i></p>
+                    <button class="option" data-action="showScene2">Перейти к СЦЕНЕ 2</button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Сцена 2: Лабиринт Страха -->
+        <div id="scene2" class="scene hidden">
+            <h2>🌌 СЦЕНА 2: ЛАБИРИНТ СТРАХА</h2>
+            <p>Вы со Светлячком идёте дальше. Туман рассеивается, но вместо него появляются стены из огромных зеркал. В них отражаются твои страхи.</p>
+            
+            <p class="character lightfly">💫 СВЕТЛЯЧОК:</p>
+            <p><i>Осторожно! Это ЛАБИРИНТ СТРАХА. Здесь живёт ПАНИКЁР ПЕТЯ — он питается неуверенностью. Не дай ему напугать себя!</i></p>
+            
+            <p><i>Из-за угла выскакивает маленький человечек с большими глазами.</i></p>
+            
+            <p class="character panicker">👤 ПАНИКЁР ПЕТЯ:</p>
+            <p><i>Ой-ой-ой! Ты идёшь на контрольную? Ты же ничего не знаешь! Все будут смеяться! Учительница будет ругать! Это КОНЕЦ!</i></p>
+            
+            <p><i>Зеркала вокруг начинают кричать тебе те же слова.</i></p>
+            
+            <p><strong>📌 Ваши действия?</strong></p>
+            
+            <div id="scene2-options" class="options">
+                <button class="option" data-scene="2" data-option="1">1. Закричать: «Заткнись! Всё будет хорошо!»</button>
+                <button class="option" data-scene="2" data-option="2">2. Глубоко вдохнуть и спросить: «А что самого худшего может случиться?»</button>
+                <button class="option" data-scene="2" data-option="3">3. Попробовать разбить зеркало</button>
+            </div>
+            
+            <div id="scene2-result-1" class="result negative hidden">
+                <p class="character panicker">👤 ПАНИКЁР ПЕТЯ:</p>
+                <p><i>Кричи не кричи — всё равно провалишься!</i></p>
+                <div class="detector">😰 ПАНИКА УСИЛИЛАСЬ! ВЫ ЗАТЕРЯЛИСЬ В ЛАБИРИНТЕ!</div>
+                <p class="character lightfly">💫 СВЕТЛЯЧОК:</p>
+                <p><i>Эх, агрессия его только подпитывает…</i></p>
+                <button class="option" data-restore="2">Попробовать другой подход</button>
+            </div>
+            
+            <div id="scene2-result-2" class="result positive hidden">
+                <p class="character panicker">👤 ПАНИКЁР ПЕТЯ:</p>
+                <p><i>Самое худшее? Э… Ну… Получишь двойку… Но это же не конец света! Мама немного поругается… и всё.</i></p>
+                <div class="result positive">✨ ПАНИКЁР ПЕТЯ СМОРЩИЛСЯ И ИСЧЕЗ!</div>
+                <p class="character lightfly">💫 СВЕТЛЯЧОК:</p>
+                <p><i>Да! Ты заставил/заставила его увидеть, что ничего страшного!</i></p>
+                <button class="option" data-action="showScene3">Перейти к СЦЕНЕ 3</button>
+            </div>
+            
+            <div id="scene2-result-3" class="result neutral hidden">
+                <p>🔨 ТЫ БЬЁШЬ ЗЕРКАЛО! Осколки разлетаются.</p>
+                <p class="character panicker">👤 ПАНИКЁР ПЕТЯ:</p>
+                <p><i>Ай! Ладно! Я ухожу! Не бей больше!</i></p>
+                <div class="result positive">✨ ВЫ ПЕРЕБИЛИ ПАНИКЁРА ПЕТЮ ФАКТАМИ!</div>
+                <p class="character lightfly">💫 СВЕТЛЯЧОК:</p>
+                <p><i>Опасный метод… но сработало!</i></p>
+                <button class="option" data-action="showScene3">Перейти к СЦЕНЕ 3</button>
+            </div>
+        </div>
+        
+        <!-- Сцена 3: Озеро Спокойствия -->
+        <div id="scene3" class="scene hidden">
+            <h2>🌌 СЦЕНА 3: ОЗЕРО СПОКОЙСТВИЯ</h2>
+            <p>Вы выходите к красивому озеру. Вода абсолютно спокойная. На берегу сидит девочка с блокнотом.</p>
+            
+            <p class="character organizer">👧 ДЕВОЧКА:</p>
+            <p><i>Привет! Я СПИСКА СТЕПАНИЯ. Я помогаю упорядочивать мысли. Хочешь, научу?</i></p>
+            
+            <p class="character lightfly">💫 СВЕТЛЯЧОК:</p>
+            <p><i>О, это полезная мысль! Её нужно обязательно приручить!</i></p>
+            
+            <p class="character organizer">👧 СПИСКА СТЕПАНИЯ:</p>
+            <p><i>Видишь это большое дерево с яблоками «Задачи»? Они кажутся тяжелыми, пока не разделишь их на части.</i></p>
+            <p><i>Она показывает: «Сделать уроки» -> «1. Математика (5 примеров)», «2. Русский (упражнение)», «3. Чтение (10 страниц)».</i></p>
+            
+            <p><i>Теперь выбери, с чего начать!</i></p>
+            
+            <p><strong>📌 Ваши действия?</strong></p>
+            
+            <div id="scene3-options" class="options">
+                <button class="option" data-scene="3" data-option="1">1. Начать с самого лёгкого — чтения</button>
+                <button class="option" data-scene="3" data-option="2">2. Начать с самого сложного — математики</button>
+                <button class="option" data-scene="3" data-option="3">3. Сделать сначала всё наполовину</button>
+            </div>
+            
+            <div id="scene3-result-1" class="result positive hidden">
+                <p class="character organizer">👧 СПИСКА СТЕПАНИЯ:</p>
+                <p><i>Умно! Разомнёшься на лёгком, и дальше пойдёт проще!</i></p>
+                <div class="result positive">✨ ТЫ ПОЛУЧИЛ/ПОЛУЧИЛА БОНУС «ЛЁГКИЙ СТАРТ»!</div>
+                <button class="option" data-action="showFinale">Перейти к ФИНАЛУ</button>
+            </div>
+            
+            <div id="scene3-result-2" class="result positive hidden">
+                <p class="character organizer">👧 СПИСКА СТЕПАНИЯ:</p>
+                <p><i>Смелый выбор! Если справишься с самым сложным — остальное покажется пустяком!</i></p>
+                <div class="result positive">✨ ТЫ ПОЛУЧИЛ/ПОЛУЧИЛА БОНУС «СЛОЖНОЕ СДЕЛАНО»!</div>
+                <button class="option" data-action="showFinale">Перейти к ФИНАЛУ</button>
+            </div>
+            
+            <div id="scene3-result-3" class="result positive hidden">
+                <p class="character organizer">👧 СПИСКА СТЕПАНИЯ:</p>
+                <p><i>Оригинально! Главное — начать, а там видно будет!</i></p>
+                <div class="result positive">✨ ТЫ ПОЛУЧИЛ/ПОЛУЧИЛА БОНУС «НЕИДЕАЛЬНО, НО УЖЕ ДВИЖЕНИЕ»!</div>
+                <button class="option" data-action="showFinale">Перейти к ФИНАЛУ</button>
+            </div>
+        </div>
+        
+        <!-- Финал -->
+        <div id="finale" class="final-screen hidden">
+            <h2>🌌 ФИНАЛ: ВОЗВРАЩЕНИЕ ДОМОЙ</h2>
+            <p>Туман окончательно рассеивается. Вы стоите перед зеркалом, в котором видишь своё отражение. Оно улыбается.</p>
+            
+            <p class="character lightfly">💫 СВЕТЛЯЧОК:</p>
+            <p><i>Мы сделали это! Ты многому научился/научилась: распознавать вредные мысли, справляться с паникой и дробить большие задачи. Теперь твои мысли снова под контролем!</i></p>
+            
+            <p class="character">👤 ВАШЕ ОТРАЖЕНИЕ:</p>
+            <p><i>Спасибо. Я буду помнить эти инструменты. И если вдруг Нытик Нил или Паникёр Петя вернутся — я знаю, что делать!</i></p>
+            
+            <div class="loader">
+                ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░<br>
+                ░▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒░<br>
+                ░▒▒ &nbsp;&nbsp;&nbsp;&nbsp;&nbsp; КВЕСТ ЗАВЕРШЁН! &nbsp;&nbsp;&nbsp;&nbsp;&nbsp; ▒▒░<br>
+                ░▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒░<br>
+                ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
+            </div>
+            
+            <div class="reward">
+                <h3>🎁 ВАШИ НАГРАДЫ:</h3>
+                <ul>
+                    <li>🛡️ <strong>Навык:</strong> Распознавание вредных мыслей</li>
+                    <li>🧠 <strong>Навык:</strong> Дробление задач на части</li>
+                    <li>💪 <strong>Навык:</strong> Сопротивление панике</li>
+                    <li>📜 <strong>Свиток:</strong> «Памятка по укрощению мыслей»</li>
+                </ul>
+            </div>
+            
+            <div class="reward">
+                <h3>📜 ПАМЯТКА ИГРОКА:</h3>
+                <p><strong>Когда в голове появляется вредная мысль — вспомни этого персонажа:</strong></p>
+                <ul>
+                    <li>😩 <strong>НЫТИК НИЛ</strong> → Спроси: «А что, если попробовать?»</li>
+                    <li>😰 <strong>ПАНИКЁР ПЕТЯ</strong> → Спроси: «Что самого страшного случится?»</li>
+                    <li>📋 <strong>СПИСКА СТЕПАНИЯ</strong> → Раздели большую задачу на маленькие шаги</li>
+                </ul>
+                <p><strong>Твои суперсилы:</strong> Детектор мыслей, умение задавать правильные вопросы, дробление задач!</p>
+            </div>
+            
+            <p><strong>Игра завершена. Надеемся, вам понравилось!</strong> 🎮✨</p>
+            
+            <button class="option" data-action="restart">Начать заново</button>
+        </div>
+    </div>
+
+    <script>
+        // Функция для привязки событий
+        document.addEventListener('DOMContentLoaded', () => {
+            // Привязываем события ко всем кнопкам
+            document.querySelectorAll('.option').forEach(button => {
+                button.addEventListener('click', (e) => {
+                    e.preventDefault(); // Предотвращаем дефолтное поведение
+                    console.log('Button clicked:', button.textContent); // Для дебага
+
+                    if (button.dataset.scene && button.dataset.option) {
+                        selectOption(button.dataset.scene, button.dataset.option);
+                    } else if (button.dataset.restore) {
+                        restoreOptions(button.dataset.restore);
+                    } else if (button.dataset.action) {
+                        if (button.dataset.action === 'showNihilist') {
+                            showNihilistSubscene();
+                        } else if (button.dataset.action === 'showScene2') {
+                            showScene2();
+                        } else if (button.dataset.action === 'showScene3') {
+                            showScene3();
+                        } else if (button.dataset.action === 'showFinale') {
+                            showFinale();
+                        } else if (button.dataset.action === 'restart') {
+                            restartGame();
+                        }
+                    } else if (button.dataset.nihilist) {
+                        selectNihilist(button.dataset.nihilist);
+                    }
+                });
+            });
+        });
+
+        // Функция выбора варианта для основных сцен
+        function selectOption(scene, option) {
+            console.log('Selected option:', scene, option); // Дебаг
+            // Скрываем варианты ответов
+            document.getElementById(`scene${scene}-options`).classList.add('hidden');
+            
+            // Показываем выбранный результат
+            const resultElement = document.getElementById(`scene${scene}-result-${option}`);
+            if (resultElement) {
+                resultElement.classList.remove('hidden');
+                resultElement.classList.add('flash');
+            }
+            
+            // Специально для сцены 1, опция 2: показываем под-сцену Нытика
+            if (scene === '1' && option === '2') {
+                showNihilistSubscene();
+            }
+        }
+        
+        // Восстановление вариантов ответов
+        function restoreOptions(scene) {
+            console.log('Restoring options for scene:', scene); // Дебаг
+            document.getElementById(`scene${scene}-options`).classList.remove('hidden');
+            
+            // Скрываем результаты
+            document.querySelectorAll(`#scene${scene} .result:not(#nihilist-subscene .result)`).forEach(el => {
+                el.classList.add('hidden');
+            });
+        }
+        
+        // Показать под-сцену Нытика
+        function showNihilistSubscene() {
+            console.log('Showing nihilist subscene'); // Дебаг
+            document.getElementById('nihilist-subscene').classList.remove('hidden');
+            // Скрываем другие результаты в сцене 1
+            document.querySelectorAll('#scene1 .result:not(#nihilist-subscene)').forEach(el => {
+                el.classList.add('hidden');
+            });
+            // Прокрутка
+            document.getElementById('nihilist-subscene').scrollIntoView({ behavior: 'smooth' });
+        }
+        
+        // Выбор в под-сцене Нытика
+        function selectNihilist(option) {
+            console.log('Selected nihilist option:', option); // Дебаг
+            // Скрываем варианты в под-сцене
+            document.getElementById('nihilist-options').classList.add('hidden');
+            
+            // Показываем результат
+            const resultElement = document.getElementById(`nihilist-result-${option}`);
+            if (resultElement) {
+                resultElement.classList.remove('hidden');
+                resultElement.classList.add('flash');
+            }
+        }
+        
+        // Показать сцену 2
+        function showScene2() {
+            console.log('Showing scene 2'); // Дебаг
+            document.getElementById('scene2').classList.remove('hidden');
+            document.getElementById('scene2').scrollIntoView({ behavior: 'smooth' });
+        }
+        
+        // Показать сцену 3
+        function showScene3() {
+            console.log('Showing scene 3'); // Дебаг
+            document.getElementById('scene3').classList.remove('hidden');
+            document.getElementById('scene3').scrollIntoView({ behavior: 'smooth' });
+        }
+        
+        // Показать финал
+        function showFinale() {
+            console.log('Showing finale'); // Дебаг
+            document.getElementById('finale').classList.remove('hidden');
+            document.getElementById('finale').scrollIntoView({ behavior: 'smooth' });
+        }
+        
+        // Перезапуск игры
+        function restartGame() {
+            console.log('Restarting game'); // Дебаг
+            // Сброс всех сцен и результатов
+            document.querySelectorAll('.scene:not(#scene1), .final-screen').forEach(el => {
+                el.classList.add('hidden');
+            });
+            document.querySelectorAll('.result, #nihilist-subscene').forEach(el => {
+                el.classList.add('hidden');
+            });
+            document.querySelectorAll('.options').forEach(el => {
+                el.classList.remove('hidden');
+            });
+            
+            // Прокрутка к началу
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+    </script>
+</body>
+</html>
